@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Tasks To-Do List</title>
+<style>
+  *{box-sizing:border-box;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif}
+  body{margin:0;min-height:100vh;display:flex;justify-content:center;align-items:center;background:#121212;color:#e0e0e0;transition:background 0.4s,color 0.4s}
+  .app{width:100%;max-width:540px;padding:28px;border-radius:18px;background:#1e1e1e;box-shadow:0 18px 36px rgba(0,0,0,.5);transition:background 0.4s,color 0.4s}
+  h1{text-align:center;color:#81d4fa;margin-bottom:6px}  
+  .subtitle{text-align:center;font-size:13px;color:#b0bec5;margin-bottom:18px}
+  .progress-box{margin:15px 0 20px}
+  .progress-text{text-align:center;font-size:14px;color:#b0bec5;margin-bottom:6px}
+  .progress-bar{height:12px;background:#263238;border-radius:10px;overflow:hidden}
+  .progress-fill{height:100%;width:0%;background:linear-gradient(90deg,#4fc3f7,#0288d1);transition:width .4s}
+  .input-group{display:flex;gap:10px;margin-bottom:12px}
+  input{flex:1;padding:12px;border-radius:10px;border:1px solid #37474f;background:#263238;color:#e0e0e0;font-size:15px;transition:background 0.4s,color 0.4s}
+  input::placeholder{color:#90a4ae}
+  input:focus{outline:none;border-color:#4fc3f7}
+  button{padding:12px 18px;border:none;border-radius:10px;cursor:pointer;background:linear-gradient(135deg,#4fc3f7,#0288d1);color:#fff;font-weight:600;transition:transform 0.2s ease}
+  button:hover{transform:scale(1.05)}
+  ul{list-style:none;padding:0;margin-top:18px}
+  li{background:#263238;border-radius:12px;padding:14px 16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;transition:background 0.3s}
+  li:hover{background:#37474f}
+  .task-info{cursor:pointer}
+  .status{font-size:18px;margin-right:6px}
+  .task-text{font-size:16px}
+  .datetime{font-size:12px;color:#90a4ae}
+  li.completed .task-text{text-decoration:line-through;color:#607d8b}
+  .delete{background:#ef5350;color:#fff;border:none;border-radius:8px;padding:6px 12px;cursor:pointer}
+  .theme-toggle{margin:10px auto;display:block;padding:10px 20px;border:none;border-radius:10px;background:#607d8b;color:white;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="app">
+<h1>Daily Tasks</h1>
+<div class="subtitle">Dark mode enabled</div>
+<button class="theme-toggle" onclick="toggleTheme()">Toggle Light/Dark Mode</button>
+<div class="progress-box">
+<div class="progress-text" id="progressText">0 of 0 tasks completed</div>
+<div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+</div>
+<div class="input-group">
+<input type="text" id="taskInput" placeholder="Enter your task">
+</div>
+<div class="input-group">
+<input type="time" id="timeInput">
+<button onclick="addTask()">Add Task</button>
+</div>
+<ul id="taskList"></ul>
+</div>
+<script>
+const taskInput=document.getElementById('taskInput');
+const timeInput=document.getElementById('timeInput');
+const taskList=document.getElementById('taskList');
+const progressText=document.getElementById('progressText');
+const progressFill=document.getElementById('progressFill');
+let darkMode=true;
+window.onload=loadTasks;
+function addTask(){const text=taskInput.value.trim();const time=timeInput.value;if(text===''||time===''){alert('Enter task and time');return}createTask(text,time,false);taskInput.value='';timeInput.value='';saveTasks();updateProgress()}
+function createTask(text,time,completed){const li=document.createElement('li');if(completed) li.classList.add('completed');const info=document.createElement('div');info.className='task-info';const status=document.createElement('span');status.className='status';status.textContent=completed?'✔️':'❌';const taskText=document.createElement('div');taskText.className='task-text';taskText.textContent=text;const taskTime=document.createElement('div');taskTime.className='datetime';taskTime.textContent='⏰ '+time;info.append(status,taskText,taskTime);info.onclick=()=>{li.classList.toggle('completed');status.textContent=li.classList.contains('completed')?'✔️':'❌';saveTasks();updateProgress()};const del=document.createElement('button');del.textContent='Delete';del.className='delete';del.onclick=()=>{li.remove();saveTasks();updateProgress()};li.append(info,del);taskList.appendChild(li)}
+function updateProgress(){const total=document.querySelectorAll('li').length;const completed=document.querySelectorAll('li.completed').length;progressText.textContent=`${completed} of ${total} tasks completed`;progressFill.style.width= total? (completed/total)*100+'%' : '0%';}
+function saveTasks(){const tasks=[];document.querySelectorAll('li').forEach(li=>{tasks.push({text:li.querySelector('.task-text').textContent,time:li.querySelector('.datetime').textContent.replace('⏰ ','') ,completed:li.classList.contains('completed')});});localStorage.setItem('tasks',JSON.stringify(tasks));}
+function loadTasks(){const tasks=JSON.parse(localStorage.getItem('tasks'))||[];tasks.forEach(t=>createTask(t.text,t.time,t.completed));updateProgress();}
+function toggleTheme(){if(darkMode){document.body.style.background='#fdfdfd';document.body.style.color='#263238';document.querySelector('.app').style.background='#ffffff';darkMode=false}else{document.body.style.background='#121212';document.body.style.color='#e0e0e0';document.querySelector('.app').style.background='#1e1e1e';darkMode=true}}
+</script>
+</body>
+</html>
